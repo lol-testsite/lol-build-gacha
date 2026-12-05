@@ -1,0 +1,13 @@
+name: Check OP.GG connection
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check MCP connection and tool schema
+        run: python3 scripts/probe_opgg.py
