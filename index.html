@@ -130,7 +130,7 @@ $('soundtest').onclick=()=>{setSoundEnabled(true);stopJackpotSound();playAcquire
 const jackpotSoundFiles=['2026-12-05-18-14-10.mp3','2026-12-05-18-17-00.mp3','2026-12-05-18-17-15.mp3','2026-12-05-18-14-45.mp3'];
 const jackpotSounds=jackpotSoundFiles.map(file=>{const audio=new Audio('./'+encodeURIComponent(file));audio.preload='auto';audio.volume=0.5;return audio});
 let activeJackpotSound=null;
-const rainbowCountSounds=['jhin-one.mp3','jhin-two.mp3','jhin-three.mp3','jhin-four.mp3'].map(file=>{const audio=new Audio('./'+encodeURIComponent(file));audio.preload='auto';audio.volume=0.5;return audio});
+const rainbowCountSounds=['jhin-one.mp3','jhin-two.mp3','jhin-three.mp3','jhin-four.mp3','jhin-five.mp3'].map(file=>{const audio=new Audio('./'+encodeURIComponent(file));audio.preload='auto';audio.volume=0.5;return audio});
 let activeRainbowCountSound=null;
 function stopRainbowCountSound(){if(activeRainbowCountSound){activeRainbowCountSound.pause();activeRainbowCountSound.currentTime=0;activeRainbowCountSound=null}}
 function playRainbowCountSound(count){if(!soundOn||count<1||count>rainbowCountSounds.length)return;stopRainbowCountSound();const audio=rainbowCountSounds[count-1];activeRainbowCountSound=audio;audio.currentTime=0;audio.volume=0.5;audio.muted=false;try{const p=audio.play();if(p)p.catch(e=>console.warn('Rainbow count audio:',e))}catch(e){console.warn('Rainbow count audio:',e)}audio.onended=()=>{if(activeRainbowCountSound===audio)activeRainbowCountSound=null}}
