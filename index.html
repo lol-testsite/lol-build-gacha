@@ -20,7 +20,7 @@ try{soundOn=localStorage.getItem('lol-gacha-sound')!=='off'}catch{}
 function updateSound(){ $('sound').textContent='効果音 '+(soundOn?'ON':'OFF');$('sound').setAttribute('aria-pressed',String(soundOn));}
 $('sound').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('lol-gacha-sound',soundOn?'on':'off')}catch{}updateSound()};
 updateSound();
-const purchaseAudio=new Audio('./purchase.mp3');purchaseAudio.preload='auto';purchaseAudio.volume=0.85;
+const purchaseAudio=new Audio('./lol%20item%20buy%20sound%20with%20chatgpt.mp3');purchaseAudio.preload='auto';purchaseAudio.volume=0.85;
 function playAcquire(){if(!soundOn)return;try{purchaseAudio.currentTime=0;const result=purchaseAudio.play();if(result)result.catch(()=>{});}catch{}}
 $('execute').onclick=()=>{if($('execute').disabled)return;const before=selected.length+(shoe?1:0);({draw,boots:drawShoe,all:drawAll,reset:resetBuild})[mode]();if(selected.length+(shoe?1:0)>before)playAcquire();};
 async function load(){ready=false;render();$('retry').hidden=true;$('status').textContent='アイテムデータ取得中...';try{const versions=await json(base+'/api/versions.json');version=versions[0];const [dd,cd]=await Promise.all([json(base+'/cdn/'+version+'/data/ja_JP/item.json'),json(cbase).catch(()=>[])]);[items,boots]=prepare(dd.data,cd);if(!items.length||!boots.length)throw Error('抽選対象がありません');ready=true;$('patch').textContent='PATCH '+version+' / 完成品候補 '+items.length+'・靴 '+boots.length;$('status').textContent='クラスを選んでガチャを引こう。'+(!cd.length?'（補助データ取得不可・簡易判定）':'');}catch(e){$('patch').textContent='データ取得失敗';$('status').textContent='通信に失敗しました。再取得してください。';$('retry').hidden=false;console.error(e)}render()}
