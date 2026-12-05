@@ -51,7 +51,7 @@ function resolveJackpotPlans(rows,allItems,allBoots,already,ownedBoot,match,allo
 }
 function jackpotPlans(){return resolveJackpotPlans(jackpotRows,items,boots,selected,shoe,itemNameKey,compatible)}
 function jackpotChance(drawIndex){return drawIndex===0?0.10:0.02}
-function tryJackpot(){if(jackpot||shoe||Math.random()>=jackpotChance(selected.length))return false;const plans=jackpotPlans();if(!plans.length)return false;const plan=pick(plans);jackpot={row:plan.row,queue:plan.items.map(item=>({item,boot:false})).concat([{item:plan.boot,boot:true}]),start:selected.length};return true}
+function tryJackpot(){if(jackpot||shoe||selected.length>=5||Math.random()>=jackpotChance(selected.length))return false;const plans=jackpotPlans();if(!plans.length)return false;const plan=pick(plans);jackpot={row:plan.row,queue:plan.items.map(item=>({item,boot:false})).concat([{item:plan.boot,boot:true}]),start:selected.length};return true}
 function combinedPool(){if(jackpot)return jackpot.queue.length?[jackpot.queue[0]]:[];return selected.length<5?eligible().map(item=>({item,boot:false})):eligibleBoots().map(item=>({item,boot:true}))}
 
 
