@@ -14,13 +14,14 @@ function draw(){if(selected.length<5&&eligible().length){const x=pick(eligible()
 function drawAll(){while(selected.length<5&&eligible().length)selected.push(pick(eligible()));if(!shoe&&boots.length)shoe=pick(boots);render();$('status').textContent=selected.length===5&&shoe?'FULL BUILD COMPLETE':'このクラスで抽選可能な枠を埋めました。クラスを変更すると続けられます。'}
 function resetBuild(){selected=[];shoe=null;render();$('status').textContent='ビルドをリセットしました。'}
 for(const m of modes)$(m).onclick=()=>{mode=m;render()};
-// Original synthesized coin-like acquisition sound (not Riot audio).
-let soundOn=true,audioContext;
+// Play the supplied acquisition sound from the site's audio file.
+let soundOn=true;
 try{soundOn=localStorage.getItem('lol-gacha-sound')!=='off'}catch{}
 function updateSound(){ $('sound').textContent='効果音 '+(soundOn?'ON':'OFF');$('sound').setAttribute('aria-pressed',String(soundOn));}
 $('sound').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('lol-gacha-sound',soundOn?'on':'off')}catch{}updateSound()};
 updateSound();
-function playAcquire(){if(!soundOn)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext=audioContext||new C();const ctx=audioContext;const play=()=>{const t=ctx.currentTime+.012;for(const [freq,delay,vol,dur] of [[760,0,.095,.115],[1420,.012,.07,.09],[1040,.05,.09,.15],[2130,.056,.035,.1],[2850,.066,.018,.07]]){const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(freq,t+delay);osc.frequency.exponentialRampToValueAtTime(freq*.92,t+delay+dur);gain.gain.setValueAtTime(.0001,t+delay);gain.gain.exponentialRampToValueAtTime(vol,t+delay+.004);gain.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);osc.connect(gain);gain.connect(ctx.destination);osc.start(t+delay);osc.stop(t+delay+dur+.005)}};if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else if(ctx.state==='running')play()}catch{}}
+const purchaseAudio=new Audio('./purchase.mp3');purchaseAudio.preload='auto';purchaseAudio.volume=0.85;
+function playAcquire(){if(!soundOn)return;try{purchaseAudio.currentTime=0;const result=purchaseAudio.play();if(result)result.catch(()=>{});}catch{}}
 $('execute').onclick=()=>{if($('execute').disabled)return;const before=selected.length+(shoe?1:0);({draw,boots:drawShoe,all:drawAll,reset:resetBuild})[mode]();if(selected.length+(shoe?1:0)>before)playAcquire();};
 async function load(){ready=false;render();$('retry').hidden=true;$('status').textContent='アイテムデータ取得中...';try{const versions=await json(base+'/api/versions.json');version=versions[0];const [dd,cd]=await Promise.all([json(base+'/cdn/'+version+'/data/ja_JP/item.json'),json(cbase).catch(()=>[])]);[items,boots]=prepare(dd.data,cd);if(!items.length||!boots.length)throw Error('抽選対象がありません');ready=true;$('patch').textContent='PATCH '+version+' / 完成品候補 '+items.length+'・靴 '+boots.length;$('status').textContent='クラスを選んでガチャを引こう。'+(!cd.length?'（補助データ取得不可・簡易判定）':'');}catch(e){$('patch').textContent='データ取得失敗';$('status').textContent='通信に失敗しました。再取得してください。';$('retry').hidden=false;console.error(e)}render()}
 $('retry').onclick=load;render();load();
