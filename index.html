@@ -96,7 +96,7 @@ async function revealNext(generation,playNormal){
   const x=rollItem(false);if(x&&continued)rainbowSlots.add(nextIndex);revealingSlot=-1;suspenseRainbow=false;
   if(x)$('status').textContent='獲得：'+x.name;
   render();
-  if(!enteringJackpot&&playNormal&&(!activeJackpotSound||activeJackpotSound.paused||activeJackpotSound.ended))playAcquire(false);
+  if(x&&(enteringJackpot||wasJackpot||(playNormal&&(!activeJackpotSound||activeJackpotSound.paused||activeJackpotSound.ended))))playAcquire(false);
   return !!x;
 }
 async function draw(generation){await revealNext(generation,true)}
