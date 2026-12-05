@@ -1,0 +1,30 @@
+name: Update OP.GG builds
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 21 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: opgg-build-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPGG_BULK_APPROVED: ${{ vars.OPGG_BULK_APPROVED }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate parser and update approved snapshot
+        run: python3 scripts/update_builds.py
+      - name: Commit validated snapshot
+        if: vars.OPGG_BULK_APPROVED == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add builds.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update statistical builds from OP.GG"
+            git push
+          fi
